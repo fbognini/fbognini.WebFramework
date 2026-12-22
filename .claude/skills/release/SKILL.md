@@ -23,7 +23,7 @@ Requested version: `$ARGUMENTS` (empty means: propose one from the changes).
 - Unstaged diff: !`git diff --stat`
 - Untracked files: !`git ls-files --others --exclude-standard`
 - Latest tag: !`git describe --tags --abbrev=0`
-- Version in csproj: !`grep -o '<Version>[^<]*' src/fbognini.WebFramework/fbognini.WebFramework.csproj`
+- VersionPrefix in Directory.Build.props: !`grep -o '<VersionPrefix>[^<]*' Directory.Build.props`
 - Commits since the latest tag: !`git log --oneline "$(git describe --tags --abbrev=0)..HEAD"`
 - Recent commits (for style reference): !`git log --format='%h %s%n%b' -10`
 
@@ -34,22 +34,7 @@ Requested version: `$ARGUMENTS` (empty means: propose one from the changes).
    - Run `git fetch origin --tags`. If `master` is behind `origin/master`, stop and tell the user: pulling or rebasing is their call.
    - If there are no pending changes and no commits since the latest tag, say there is nothing to release and stop.
 
-1. **Commit the pending changes**, if any.
-   - Read the actual diffs and the untracked files to understand what each change does.
-   - Group them logically: one commit per coherent unit of work (a feature, a fix, a refactoring, an infrastructure change). Tests go in the same commit as the code they cover. Do NOT over-split: if everything belongs to one task, make one commit.
-   - Grouping is per change, not per file: an unrelated hunk often hides inside a file that otherwise belongs to one group. Stage only the hunks of the group: save `git diff -- <file>` to the scratchpad, delete the hunks that belong elsewhere, `git apply --cached <patch>`, then check the result with `git diff --cached`. This leaves the working tree untouched. Never use `git add -p`, it is interactive.
-   - Stage files by name with `git add <specific files>`, deletions included.
-   - Commit foundational changes first when one group depends on another.
-   - Message style, as in the history of this repo: an English summary line in the imperative mood ("Add", "Fix", "Stop", "Let", "Rename") that says WHAT changed. Add a body only when the WHY is not obvious, written as one prose paragraph (see `4741a50` in the log). No Conventional Commits prefixes (`feat:`, `fix:`), no Co-Authored-By, no AI references.
-   - Use a HEREDOC for the message:
-     ```
-     git commit -m "$(cat <<'EOF'
-     Summary line here
-
-     Optional body explaining why.
-     EOF
-     )"
-     ```
+1. **Commit the pending changes**, if any. Read `.claude/skills/commit/SKILL.md` and follow its instructions and rules: grouping, hunk-level staging, message style. The release does not change them, so they live in that one file. Its ban on pushing and tagging covers this step only: steps 7 and 8 below push and tag.
 
 2. **Pick the version.** Read `git log <latest tag>..HEAD` and `git diff <latest tag>..HEAD -- src/fbognini.WebFramework` to judge the impact on consumers of the package.
    - Major: a public type or member removed, renamed or with a changed signature, a default behavior consumers rely on changed, a target framework dropped. Example: renaming `ApiResult.IsSuccess` to `OK` produced 12.0.0.
@@ -64,7 +49,7 @@ Requested version: `$ARGUMENTS` (empty means: propose one from the changes).
 
 4. **Verify the build.** Run `dotnet build --configuration Release` and `dotnet test --configuration Release`, the same steps the workflow runs. On failure stop and report the decisive error: a red build here is a red publish later.
 
-5. **Bump the version.** Edit `<Version>` in `src/fbognini.WebFramework/fbognini.WebFramework.csproj`, nothing else, and commit only that file as `Bump version to <version>`.
+5. **Bump the version.** Edit `<VersionPrefix>` in `Directory.Build.props` to the version without its prerelease suffix, nothing else, and commit only that file as `Bump version to <version>`. Skip the commit when `VersionPrefix` already matches. `VersionPrefix` only serves local builds: the published version always comes from the tag.
 
 6. **Ask for the go-ahead before anything leaves the machine.** Show `git log --oneline origin/master..HEAD` and the version, and state plainly that pushing the tag publishes to nuget.org right away: the `nuget` environment has no required reviewer, only a policy that admits `v*` tags. A version published on nuget.org cannot be deleted, only unlisted, and its number can never be reused. Wait for an explicit yes given in this run.
 
@@ -74,7 +59,7 @@ Requested version: `$ARGUMENTS` (empty means: propose one from the changes).
    - If the run fails, show `gh run view <id> --log-failed` trimmed to the decisive lines and stop: do not tag.
 
 8. **Tag and publish.**
-   - Create an annotated tag on the bump commit whose message is the bare version, like the existing ones: `git tag -a v<version> -m <version>`.
+   - Create an annotated tag on the bump commit, or on `HEAD` when step 5 skipped it, whose message is the bare version, like the existing ones: `git tag -a v<version> -m <version>`.
    - Push that tag alone: `git push origin v<version>`.
    - Find the `publish` run for the tag and watch it with `gh run watch <id> --exit-status`.
    - If it fails, show the failing step and stop. Do not delete or move the tag without asking. After a partial failure the escape hatch is a manual dispatch of the same workflow: `gh workflow run publish -f version=<version>`, safe because the push uses `--skip-duplicate`.
