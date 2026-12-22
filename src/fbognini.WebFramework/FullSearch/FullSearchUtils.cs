@@ -1,5 +1,7 @@
 ﻿using fbognini.Core.Domain.Query;
 using fbognini.Core.Domain.Query.Pagination;
+using fbognini.WebFramework.Validation;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -59,32 +61,39 @@ namespace fbognini.WebFramework.FullSearch
         {
             ArgumentNullException.ThrowIfNull(search);
 
+            var failures = new List<ValidationFailure>();
+
             if (search.SortColumns.Length != search.SortDirections.Length)
             {
-                throw new ArgumentException("Sortings are not valid");
+                failures.Add(new ValidationFailure("sort-dir", "Provide one sort direction for each sort column"));
             }
 
             if (search.PageSize.HasValue)
             {
                 if (search.PageSize <= 0)
                 {
-                    throw new ArgumentException("Pagination size must be greater than 0 (empty for non paginated result)");
+                    failures.Add(new ValidationFailure("length", "Pagination size must be greater than 0 (empty for non paginated result)"));
                 }
 
-                if (!search.StartIndex.HasValue && !search.PageNumber.HasValue || search.StartIndex.HasValue && search.PageNumber.HasValue)
+                if (search.StartIndex.HasValue && search.PageNumber.HasValue)
                 {
-                    throw new ArgumentException("You should provide one between pagination index and page");
+                    failures.Add(new ValidationFailure("start", "Provide either start or page, not both"));
                 }
 
                 if (search.StartIndex.HasValue && search.StartIndex < 0)
                 {
-                    throw new ArgumentException("Pagination start must be greater or equal than 0");
+                    failures.Add(new ValidationFailure("start", "Pagination start must be greater or equal than 0"));
                 }
 
                 if (search.PageNumber.HasValue && search.PageNumber <= 0)
                 {
-                    throw new ArgumentException("Pagination page must be greater than 0");
+                    failures.Add(new ValidationFailure("page", "Pagination page must be greater than 0"));
                 }
+            }
+
+            if (failures.Count > 0)
+            {
+                throw new ValidationException(failures);
             }
 
             var fullSearch = new FullSearch
@@ -109,7 +118,7 @@ namespace fbognini.WebFramework.FullSearch
                 }
                 else
                 {
-                    fullSearch.Pagination = new PaginationOffsetQuery(search.PageSize.Value, search.PageNumber!.Value);
+                    fullSearch.Pagination = new PaginationOffsetQuery(search.PageSize.Value, search.PageNumber ?? 1);
                 }
             }
 
