@@ -7,14 +7,14 @@
 	<ItemGroup>
 		<PackageReference Include="fbognini.Core" Version="12.0.3" />
 		<PackageReference Include="FastIDs.TypeId.Serialization.SystemTextJson" Version="1.1.1" />
-		<PackageReference Include="FluentValidation" Version="11.11.0" />
-		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
-		<PackageReference Include="MediatR" Version="12.2.0" />
+		<PackageReference Include="FluentValidation" Version="11.12.0" />
+		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.12.0" />
+		<PackageReference Include="MediatR" Version="12.5.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(ExtensionsVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Localization.Abstractions" Version="$(ExtensionsVersion)" />
-		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="3.0.1" />
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="7.2.0" />
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="7.2.0" />
+		<PackageReference Include="Microsoft.IO.RecyclableMemoryStream" Version="4.0.1" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="7.3.2" />
+		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="7.3.2" />
 	</ItemGroup>
 
 	<!-- Microsoft.Extensions.DependencyInjection was never released past 8.0.1 on the 8.0 line, so it cannot follow ExtensionsVersion there. -->
