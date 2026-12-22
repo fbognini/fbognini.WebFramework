@@ -39,7 +39,6 @@ var summaries = new[]
 };
 
 app.MediateGet<GetWeatherForecastQuery>("/weatherforecast")
-    .WithName("GetWeatherForecast")
-    .WithOpenApi();
+    .WithName("GetWeatherForecast");
 
 app.Run();

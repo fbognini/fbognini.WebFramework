@@ -1,16 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
+    <TargetFrameworks>net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.0" />
-  </ItemGroup>
-
+  <!-- No Microsoft.AspNetCore.OpenApi: on net10.0 it pulls Microsoft.OpenApi 2.x, which breaks Swashbuckle 7.x at runtime even though the project compiles. -->
   <ItemGroup>
     <ProjectReference Include="..\..\src\fbognini.WebFramework.Logging.MSSqlServer\fbognini.WebFramework.Logging.MSSqlServer.csproj" />
     <ProjectReference Include="..\..\src\fbognini.WebFramework\fbognini.WebFramework.csproj" />

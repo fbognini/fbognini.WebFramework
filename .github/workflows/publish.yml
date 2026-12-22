@@ -27,13 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The library multi-targets net6.0 and net7.0 as well, so their reference assemblies have to be available.
+      # Tests run on both net8.0 and net10.0, so both runtimes have to be available.
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: |
-            6.0.x
-            7.0.x
             8.0.x
+            10.0.x
 
       - name: Resolve version from the tag
         id: version
@@ -61,7 +60,7 @@ jobs:
 
       # Only the main package is published here: fbognini.WebFramework.Logging.MSSqlServer carries its own
       # version line (1.0.0) and does not move with it, and the example under examples/ must never be pushed.
-      # Version comes in as a property rather than a VersionPrefix because the csproj sets <Version>, which would win over it.
+      # Version comes in as a full property, which overrides the VersionPrefix and VersionSuffix set in Directory.Build.props.
       - name: Pack fbognini.WebFramework
         run: >
           dotnet pack src/fbognini.WebFramework/fbognini.WebFramework.csproj
